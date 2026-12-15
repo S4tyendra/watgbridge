@@ -186,7 +186,9 @@ func buildBridgedHeader(info waTypes.MessageInfo, cfg *state.Config, isEdited bo
 			text += fmt.Sprintf("🧑: <b>%s</b>\n",
 				html.EscapeString(utils.WaGetContactName(info.MessageSource.Sender)))
 		}
-		if info.IsIncomingBroadcast() {
+		if info.Chat.String() == "status@broadcast" {
+			text += "👥: <b>(Status)</b>\n"
+		} else if info.IsIncomingBroadcast() {
 			text += "👥: <b>(Broadcast)</b>\n"
 		} else if info.IsGroup {
 			text += fmt.Sprintf("👥: <b>%s</b>\n",

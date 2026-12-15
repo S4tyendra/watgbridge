@@ -6,6 +6,7 @@ import (
 	"html"
 	"log"
 	"strings"
+	"time"
 
 	"watgbridge/database"
 	"watgbridge/state"
@@ -203,7 +204,14 @@ func WaFuzzyFindContacts(query string) (map[string]string, int, error) {
 func WaGetGroupName(jid types.JID) string {
 	waClient := state.State.WhatsAppClient
 
-	groupInfo, err := waClient.GetGroupInfo(context.Background(), jid)
+	// Only real groups have group info. Querying e.g. status@broadcast gets no
+	// reply and blocks WhatsApp node handling for the 75s IQ timeout.
+	if jid.Server != types.GroupServer {
+		return jid.User
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	groupInfo, err := waClient.GetGroupInfo(ctx, jid)
 	if err != nil {
 		return jid.User
 	}

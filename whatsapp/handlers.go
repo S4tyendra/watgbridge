@@ -682,6 +682,17 @@ func MessageFromOthersEventHandler(text string, v *events.Message, isEdited bool
 		replyMarkup:  replyMarkup,
 	}
 
+	if bc.chatStr == "status@broadcast" {
+		logger.Info("bridging status",
+			zap.String("id", msgId),
+			zap.String("sender", bc.senderStr),
+			zap.Bool("image", v.Message.GetImageMessage() != nil),
+			zap.Bool("video", v.Message.GetVideoMessage() != nil),
+			zap.Bool("text", text != ""),
+			zap.Int64("thread", threadId),
+		)
+	}
+
 	// Dispatch to the appropriate media-type handler
 	switch {
 	case v.Message.GetImageMessage() != nil:
@@ -723,7 +734,7 @@ func MessageFromOthersEventHandler(text string, v *events.Message, isEdited bool
 
 func (bc *bridgeContext) handleImageMessage(v *events.Message) {
 	imageMsg := v.Message.GetImageMessage()
-	if imageMsg.GetURL() == "" {
+	if imageMsg.GetURL() == "" && imageMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -770,7 +781,7 @@ func (bc *bridgeContext) handleImageMessage(v *events.Message) {
 
 func (bc *bridgeContext) handleGifMessage(v *events.Message) {
 	gifMsg := v.Message.GetVideoMessage()
-	if gifMsg.GetURL() == "" {
+	if gifMsg.GetURL() == "" && gifMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -811,7 +822,7 @@ func (bc *bridgeContext) handleVideoMessage(v *events.Message) {
 		isPTV = true
 	}
 
-	if videoMsg.GetURL() == "" {
+	if videoMsg.GetURL() == "" && videoMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -859,7 +870,7 @@ func (bc *bridgeContext) handleVideoMessage(v *events.Message) {
 
 func (bc *bridgeContext) handleVoiceNoteMessage(v *events.Message) {
 	audioMsg := v.Message.GetAudioMessage()
-	if audioMsg.GetURL() == "" {
+	if audioMsg.GetURL() == "" && audioMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -891,7 +902,7 @@ func (bc *bridgeContext) handleVoiceNoteMessage(v *events.Message) {
 
 func (bc *bridgeContext) handleAudioMessage(v *events.Message) {
 	audioMsg := v.Message.GetAudioMessage()
-	if audioMsg.GetURL() == "" {
+	if audioMsg.GetURL() == "" && audioMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -923,7 +934,7 @@ func (bc *bridgeContext) handleAudioMessage(v *events.Message) {
 
 func (bc *bridgeContext) handleDocumentMessage(v *events.Message) {
 	documentMsg := v.Message.GetDocumentMessage()
-	if documentMsg.GetURL() == "" {
+	if documentMsg.GetURL() == "" && documentMsg.GetDirectPath() == "" {
 		return
 	}
 
@@ -956,7 +967,7 @@ func (bc *bridgeContext) handleDocumentMessage(v *events.Message) {
 
 func (bc *bridgeContext) handleStickerMessage(v *events.Message) {
 	stickerMsg := v.Message.GetStickerMessage()
-	if stickerMsg.GetURL() == "" {
+	if stickerMsg.GetURL() == "" && stickerMsg.GetDirectPath() == "" {
 		return
 	}
 
