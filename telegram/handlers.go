@@ -46,18 +46,20 @@ func AddTelegramHandlers() {
 
 	dispatcher.AddHandlerToGroup(handlers.NewMessage(
 		func(msg *gotgbot.Message) bool {
-			return msg.Chat.Id == cfg.Telegram.TargetChatID
+			return msg.Chat.Id == cfg.Telegram.TargetChatID &&
+				(msg.From == nil || msg.From.Id != state.State.TelegramBot.Id)
 		}, BridgeTelegramToWhatsAppHandler,
-	), DispatcherForwardHandlerGroup)
+	).SetAllowBot(true), DispatcherForwardHandlerGroup)
 
 	// Handle edited messages from Telegram and mirror edits to WhatsApp
 	// Some versions of gotgbot may not expose a NewEditedMessage helper,
 	// so use NewMessage with an EditDate check to catch edited messages.
 	dispatcher.AddHandlerToGroup(handlers.NewMessage(
 		func(msg *gotgbot.Message) bool {
-			return msg.Chat.Id == cfg.Telegram.TargetChatID && msg.EditDate != 0
+			return msg.Chat.Id == cfg.Telegram.TargetChatID && msg.EditDate != 0 &&
+				(msg.From == nil || msg.From.Id != state.State.TelegramBot.Id)
 		}, BridgeTelegramEditedToWhatsAppHandler,
-	).SetAllowEdited(true), DispatcherForwardHandlerGroup)
+	).SetAllowEdited(true).SetAllowBot(true), DispatcherForwardHandlerGroup)
 
 	commands = append(commands,
 		waTgBridgeCommand{
